@@ -101,6 +101,35 @@ Tests des règles de décision :
 bash scripts/test-check-chromebook.sh
 ```
 
+## Workflow Debian : ZIP → terminal → `./install.sh`
+
+Attention : `sudo apt install.sh` ne lance **pas** un script (`apt`
+installe des paquets `.deb`). La procédure correcte est :
+
+```bash
+unzip macos-cm1406.zip
+cd macos-cm1406
+chmod +x install.sh
+./install.sh                # diagnostic sans sudo, aucun flash
+./install.sh --install-tools # optionnel : outils Linux dans Crostini/Debian
+```
+
+[`install.sh`](install.sh) détecte le modèle, l’architecture et les clés
+USB visibles **en lecture seule**, puis affiche le verdict. Sur le
+CM1406 (ARM64), il s’arrête volontairement avec le code `2` :
+**il ne flashe pas macOS, n’efface aucune clé et ne redémarre pas la
+machine**, parce qu’adapter macOS au Kompanio 540/Mali-G57 est
+techniquement impossible sans écrire un système d’exploitation entier
+(noyau, chargeur de démarrage, pilotes Metal/Wi-Fi/audio Apple).
+Le détail du workflow est dans
+[`docs/install-debian.md`](docs/install-debian.md).
+
+Tests du script d’installation :
+
+```bash
+bash scripts/test-install.sh
+```
+
 ## Avertissements
 
 - **Sauvegarde** : activer le mode développeur efface déjà les données
@@ -118,7 +147,10 @@ bash scripts/test-check-chromebook.sh
 | Fichier | Rôle |
 |---|---|
 | `README.md` | Verdict et résumé (ce fichier) |
+| `install.sh` | Point d’entrée Debian : détection modèle/USB, verdict, refus explicite du flash macOS ; `--install-tools` pour des outils Linux Crostini |
+| `docs/install-debian.md` | Workflow ZIP → terminal → `./install.sh` (et pourquoi pas `sudo apt install.sh`) |
 | `docs/pourquoi-les-etapes-proposees-echouent.md` | Correction détaillée, étape par étape, des instructions initiales |
 | `docs/alternatives.md` | Alternatives réalistes (vrai Mac à distance, Crostini, Linux ARM expérimental) |
 | `scripts/check-chromebook.sh` | Diagnostic lecture seule + verdict de compatibilité |
 | `scripts/test-check-chromebook.sh` | Tests automatisés du diagnostic |
+| `scripts/test-install.sh` | Tests automatisés de `install.sh` (aucun apt réel) |
