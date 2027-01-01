@@ -47,11 +47,15 @@ bon arbre de périphériques), le re-signent avec les clés développeur, et
 démarrent un système Linux ARM depuis une clé USB via le mode
 développeur — **sans toucher au stockage interne** dans le principe.
 
-Limites connues de ces projets au moment de l’écriture : véritable boot
-sur CM1406 physique non confirmé par leurs auteurs, système joignable en
-**SSH uniquement** (l’écran reste noir, pas de bureau, GPU/audio/
-Bluetooth/veille non fonctionnels ou non testés). C’est un terrain de
-recherche pour utilisateurs avancés, pas un « Debian de bureau ».
+Certains projets Linux récents pour cette carte annoncent des démarrages
+USB réussis sur CM1406 physique (affichage, clavier, Wi-Fi, bureau) ;
+leurs affirmations restent à vérifier dans leurs notes, projet par
+projet. Notre adaptation **Debian** de cette méthode
+([`debian-usb.md`](debian-usb.md), script `install-debian-usb.sh`)
+n’a pas été exécutée sur un CM1406 physique ici : démarrage à
+confirmer, console/SSH selon les pilotes chargés. C’est un terrain de
+recherche pour utilisateurs avancés, pas un « Debian de bureau »
+garanti du premier coup.
 
 Si vous explorez cette piste, sur une machine **dont vous êtes
 propriétaire** uniquement :

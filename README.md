@@ -143,6 +143,32 @@ sur un vrai Mac et d’y accéder à distance (`./install.sh --remote-mac`).
 L’analyse méthode par méthode est dans
 [`docs/methodes-etudiees.md`](docs/methodes-etudiees.md).
 
+## Debian sur clé USB, démarré en mode développeur
+
+La voie locale réaliste pour ce matériel n’est pas macOS mais **Debian
+ARM64 sur USB**, démarré en disque externe (`Ctrl+U`) : une image
+Debian générique ne suffit pas — il faut réutiliser le **noyau ChromeOS
+stock** de la carte `tarkin`, le re-signer (futility, clés dev,
+`root=PARTUUID=%U/PARTNROFF=1`) et l’associer à un rootfs Debian ARM64
+sur la partition 2. C’est ce que fait
+[`install-debian-usb.sh`](install-debian-usb.sh) (dry-run par défaut,
+double confirmation, refus du disque interne, vérification SHA-256 du
+noyau relu) :
+
+```bash
+# Préparer le rootfs dans Crostini, puis, dans le shell développeur ChromeOS :
+sudo ./install-debian-usb.sh --dry-run \
+    --rootfs-tarball ~/Downloads/debian-rootfs.tar.xz --write-usb /dev/sdX
+sudo ./install-debian-usb.sh --write-usb /dev/sdX \
+    --rootfs-tarball ~/Downloads/debian-rootfs.tar.xz
+# Redémarrer, clé branchée, écran « OS verification is OFF » : Ctrl+U
+```
+
+Procédure complète (rootfs mmdebstrap, flags `crossystem`, démarrage,
+dépannage) : [`docs/debian-usb.md`](docs/debian-usb.md).
+**Expérimental** : adaptation Debian non exécutée sur CM1406 physique
+ici ; le principe est celui des projets Linux Tarkin existants.
+
 ## Avertissements
 
 - **Sauvegarde** : activer le mode développeur efface déjà les données
@@ -161,10 +187,13 @@ L’analyse méthode par méthode est dans
 |---|---|
 | `README.md` | Verdict et résumé (ce fichier) |
 | `install.sh` | Point d’entrée Debian : détection modèle/USB, verdict, refus explicite du flash macOS ; `--install-tools` pour des outils Linux Crostini |
+| `install-debian-usb.sh` | Écriture d’une clé USB Debian ARM64 bootable (noyau stock re-signé + rootfs Debian), démarrage externe `Ctrl+U` ; dry-run par défaut, refus du disque interne |
 | `docs/install-debian.md` | Workflow ZIP → terminal → `./install.sh` (et pourquoi pas `sudo apt install.sh`) |
 | `docs/methodes-etudiees.md` | Flash, OpenCore, Snapintosh, VM ARM, émulation, portage : pourquoi aucune méthode locale ne démarre macOS ici, et la méthode distante |
+| `docs/debian-usb.md` | Debian ARM64 sur clé USB démarrée en mode développeur (`Ctrl+U`) : rootfs, flags, écriture vérifiée, dépannage |
 | `docs/pourquoi-les-etapes-proposees-echouent.md` | Correction détaillée, étape par étape, des instructions initiales |
 | `docs/alternatives.md` | Alternatives réalistes (vrai Mac à distance, Crostini, Linux ARM expérimental) |
 | `scripts/check-chromebook.sh` | Diagnostic lecture seule + verdict de compatibilité |
 | `scripts/test-check-chromebook.sh` | Tests automatisés du diagnostic |
 | `scripts/test-install.sh` | Tests automatisés de `install.sh` (aucun apt réel) |
+| `scripts/test-debian-usb.sh` | Tests des refus de sécurité de `install-debian-usb.sh` (aucune écriture réelle) |
