@@ -16,6 +16,9 @@
 #   3. affiche un verdict clair et les alternatives possibles ;
 #   4. en option (--install-tools), installe quelques outils Linux
 #      de base dans Debian/Crostini via apt — rien à voir avec macOS.
+#   5. --flash-macos est explicitement REFUSÉ (voir ci-dessous) ;
+#      --remote-mac décrit la seule méthode fonctionnelle pour
+#      utiliser macOS : le lancer sur un vrai Mac, à distance.
 #
 # Il ne télécharge donc aucun macOS, ne formate rien, n'écrit sur
 # aucune clé USB et ne redémarre pas la machine.
@@ -33,7 +36,7 @@
 #
 # Codes de sortie :
 #   0 = diagnostic x86_64 terminé, ou outils Linux installés/dry-run OK
-#   2 = ARM détecté : macOS natif impossible (aucun flash effectué)
+#   2 = ARM détecté ou --flash-macos : macOS natif impossible (aucun flash)
 #   3 = architecture indéterminée : ne rien tenter
 #   4 = confirmation requise non donnée (--install-tools annulé)
 #   5 = option invalide ou prérequis manquant (Debian/sudo/apt)
@@ -130,6 +133,9 @@ Usage :
   ./install.sh --check          Idem : détection + verdict, aucun flash
   ./install.sh --install-tools  Optionnel : installe des outils Linux
                                 de base dans Debian/Crostini via apt
+  ./install.sh --remote-mac     Utiliser macOS sur un vrai Mac, à distance
+  ./install.sh --flash-macos    REFUSÉ : explique pourquoi aucun flash
+                                ne peut démarrer macOS sur ce modèle
   ./install.sh --help           Affiche cette aide
 
 Ce script ne flash pas macOS, ne formate aucune clé USB et ne
@@ -138,6 +144,47 @@ Chromebook ARM64 (CM1406 Kompanio 540/MT8189, Mali-G57).
 
 Rappel : « sudo apt install.sh » est incorrect. apt installe
 des paquets .deb ; un script se lance par ./install.sh.
+EOF
+}
+
+print_flash_refusal() {
+    cat >&2 <<'EOF'
+REFUS : le flash macOS n'est pas implémenté, volontairement.
+  - Flasher la clé USB ne suffit pas : le firmware depthcharge du
+    CM1406 attend un noyau Linux (re-signé en mode développeur) avec
+    l'arbre de périphériques MT8189. Il ne sait pas démarrer un noyau
+    XNU Apple ni son device tree Apple.
+  - Il n'existe aucun pilote macOS/Metal pour le GPU Mali-G57, ni
+    pour le Wi-Fi, l'audio ou le tactile de cette machine.
+  - Résultat prévisible d'un flash : clé effacée, message d'erreur
+    au démarrage, et risque grave si le mauvais périphérique est
+    choisi (stockage interne eMMC au lieu de la clé USB).
+  - Aucune autre méthode locale ne contourne cela : OpenCore exige
+    un Chromebook Intel x86_64 ; Snapintosh exige un Snapdragon
+    X2 Elite précis + un Mac hôte ; les VM macOS ARM de recherche
+    exigent un serveur ARM validé, pas un CM1406 sous Crostini.
+  - Seule méthode fonctionnelle pour utiliser macOS depuis cette
+    machine : ./install.sh --remote-mac
+Aucun périphérique n'a été modifié.
+EOF
+}
+
+print_remote_mac() {
+    cat <<'EOF'
+
+=== Autre méthode pour lancer macOS : à distance, sur un vrai Mac ===
+Principe : macOS tourne sur un Mac Apple Silicon ; le CM1406 ne sert
+que d'écran, de clavier et de navigateur/terminal distant.
+  1. Sur le Mac : Réglages > Général > Partage, activer le partage
+     d'écran et/ou la connexion à distance (SSH), mot de passe fort.
+  2. Placer le Mac et le CM1406 sur le même réseau privé, ou les
+     relier par un VPN personnel (ex. Tailscale). N'exposez jamais
+     VNC/SSH directement sur Internet.
+  3. Depuis le CM1406 : Chrome Remote Desktop, Jump Desktop, un
+     client VNC, ou SSH — macOS s'affiche alors sur son écran.
+  4. La fluidité vient du GPU/SoC du Mac : c'est la seule façon
+     d'obtenir un macOS accéléré, car le Mali-G57 n'a pas de Metal.
+Aucun paramètre réseau n'a été modifié par ce script.
 EOF
 }
 
@@ -180,6 +227,8 @@ for arg in "$@"; do
     case "$arg" in
         --check) MODE="check" ;;
         --install-tools) MODE="tools" ;;
+        --remote-mac) MODE="remote" ;;
+        --flash-macos | --flash) print_flash_refusal; exit 2 ;;
         --help | -h) print_usage; exit 0 ;;
         *)
             printf 'Option invalide : %s\n\n' "$arg" >&2
@@ -251,6 +300,12 @@ VERDICT : ❓ Architecture indéterminée.
 EOF
         ;;
 esac
+
+# --- Suite éventuelle : accès distant à un vrai Mac ------------------------
+if [ "$MODE" = "remote" ]; then
+    print_remote_mac
+    exit 0
+fi
 
 # --- Suite éventuelle : outils Linux ---------------------------------------
 if [ "$MODE" = "tools" ]; then

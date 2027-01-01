@@ -62,6 +62,12 @@ export CHECK_UNAME_M="aarch64"
 run_case "ARM64 diagnostic sans flash" 2 "AUCUN flash" "" --check
 run_case "ARM64 détection USB" 2 "sdb" "" --check
 
+# Flash macOS demandé explicitement : refus net, code 2, rien n'est écrit.
+run_case "Flash macOS refusé" 2 "REFUS" "" --flash-macos
+
+# Méthode distante sur ARM : autorisée, ne modifie rien, code 0.
+run_case "ARM64 accès Mac distant" 0 "vrai Mac" "" --remote-mac
+
 # ARM64 + outils Linux en DRY-RUN : apt simulé seulement, sur confirmation.
 export CHECK_APT_DRY_RUN=1
 run_case "ARM64 outils Linux dry-run" 0 "[DRY-RUN]" "INSTALLER" --install-tools
@@ -72,7 +78,7 @@ unset CHECK_APT_DRY_RUN
 
 # Aide et option invalide.
 run_case "Aide" 0 "Usage" "" --help
-run_case "Option invalide" 5 "Option invalide" "" --flash-macos
+run_case "Option invalide" 5 "Option invalide" "" --option-inexistante
 
 unset CHECK_UNAME_M CHECK_CPUINFO CHECK_DT_MODEL CHECK_LSB_RELEASE \
       CHECK_DMI_PRODUCT CHECK_DMI_VENDOR CHECK_OS_RELEASE CHECK_USB_LIST_FILE

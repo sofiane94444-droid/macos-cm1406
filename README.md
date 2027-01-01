@@ -112,6 +112,8 @@ cd macos-cm1406
 chmod +x install.sh
 ./install.sh                # diagnostic sans sudo, aucun flash
 ./install.sh --install-tools # optionnel : outils Linux dans Crostini/Debian
+./install.sh --remote-mac    # lancer macOS sur un vrai Mac, à distance
+./install.sh --flash-macos   # refusé explicitement (explique pourquoi)
 ```
 
 [`install.sh`](install.sh) détecte le modèle, l’architecture et les clés
@@ -129,6 +131,17 @@ Tests du script d’installation :
 ```bash
 bash scripts/test-install.sh
 ```
+
+## « Flash via le script, ou une autre méthode ? »
+
+Aucune méthode locale ne lance macOS sur ce modèle — ni le flash USB,
+ni OpenCore (Intel x86_64 uniquement), ni Snapintosh (un seul modèle
+Snapdragon, Mac hôte requis), ni une VM macOS ARM (recherche sur
+serveur validé, pas sur CM1406/Crostini). La seule méthode
+fonctionnelle pour *utiliser* macOS depuis le CM1406 est de le lancer
+sur un vrai Mac et d’y accéder à distance (`./install.sh --remote-mac`).
+L’analyse méthode par méthode est dans
+[`docs/methodes-etudiees.md`](docs/methodes-etudiees.md).
 
 ## Avertissements
 
@@ -149,6 +162,7 @@ bash scripts/test-install.sh
 | `README.md` | Verdict et résumé (ce fichier) |
 | `install.sh` | Point d’entrée Debian : détection modèle/USB, verdict, refus explicite du flash macOS ; `--install-tools` pour des outils Linux Crostini |
 | `docs/install-debian.md` | Workflow ZIP → terminal → `./install.sh` (et pourquoi pas `sudo apt install.sh`) |
+| `docs/methodes-etudiees.md` | Flash, OpenCore, Snapintosh, VM ARM, émulation, portage : pourquoi aucune méthode locale ne démarre macOS ici, et la méthode distante |
 | `docs/pourquoi-les-etapes-proposees-echouent.md` | Correction détaillée, étape par étape, des instructions initiales |
 | `docs/alternatives.md` | Alternatives réalistes (vrai Mac à distance, Crostini, Linux ARM expérimental) |
 | `scripts/check-chromebook.sh` | Diagnostic lecture seule + verdict de compatibilité |
